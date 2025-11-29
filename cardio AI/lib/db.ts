@@ -1,4 +1,4 @@
-import { createClient, Client } from '@libsql/client';
+import { createClient, Client, InValue } from '@libsql/client';
 
 // ============================================
 // CareSync AI - Patient Database
@@ -323,7 +323,7 @@ export async function getAllPatients(activeOnly: boolean = true): Promise<Patien
 export async function updatePatient(id: string, updates: Partial<Patient>): Promise<void> {
   const db = getDb();
   const setClauses: string[] = [];
-  const args: unknown[] = [];
+  const args: InValue[] = [];
 
   const jsonFields = ['conditions', 'medications', 'allergies', 'surgical_history', 'family_history', 'care_team_notes'];
   const stringFields = ['first_name', 'last_name', 'date_of_birth', 'phone_number', 'email', 'smoking_status', 'alcohol_use', 'exercise_level', 'living_situation', 'primary_doctor'];
@@ -334,7 +334,7 @@ export async function updatePatient(id: string, updates: Partial<Patient>): Prom
       args.push(JSON.stringify(value));
     } else if (stringFields.includes(key)) {
       setClauses.push(`${key} = ?`);
-      args.push(value);
+      args.push(value as InValue);
     } else if (key === 'is_active') {
       setClauses.push('is_active = ?');
       args.push(value ? 1 : 0);
@@ -498,7 +498,7 @@ export async function addMemory(
 export async function getMemories(patientId: string, options: { type?: string; limit?: number } = {}): Promise<PatientMemory[]> {
   const db = getDb();
   let sql = 'SELECT * FROM patient_memories WHERE patient_id = ?';
-  const args: unknown[] = [patientId];
+  const args: InValue[] = [patientId];
 
   if (options.type) {
     sql += ' AND memory_type = ?';

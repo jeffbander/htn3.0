@@ -26,7 +26,7 @@ import {
 import { analyzeSymptoms, getCrisisResourcesText } from './medical-knowledge';
 
 const openai = new OpenAI();
-const mem0 = new MemoryClient({ apiKey: process.env.MEM0_API_KEY });
+const mem0 = new MemoryClient({ apiKey: process.env.MEM0_API_KEY! });
 
 // ============================================
 // Build Patient Medical Profile
