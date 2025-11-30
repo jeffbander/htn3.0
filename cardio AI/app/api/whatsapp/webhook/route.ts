@@ -19,13 +19,25 @@ export async function GET(request: NextRequest) {
   const token = params.get('hub.verify_token');
   const challenge = params.get('hub.challenge');
 
-  const verifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN;
+  const verifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN?.trim();
 
-  if (mode && token && challenge && verifyToken) {
-    const result = WhatsAppClient.verifyWebhook(mode, token, challenge, verifyToken);
-    if (result) return new NextResponse(result, { status: 200 });
+  // Debug endpoint - GET with no params shows status
+  if (!mode && !token && !challenge) {
+    return NextResponse.json({
+      status: 'ready',
+      hasVerifyToken: !!verifyToken,
+      tokenLength: verifyToken?.length,
+    });
   }
 
+  console.log('Webhook verification attempt:', { mode, token, challenge, hasToken: !!verifyToken });
+
+  if (mode === 'subscribe' && token === verifyToken) {
+    console.log('Webhook verified successfully');
+    return new NextResponse(challenge || '', { status: 200 });
+  }
+
+  console.log('Webhook verification failed');
   return new NextResponse('Forbidden', { status: 403 });
 }
 
